@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доска объявлений - Главная</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .categories {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .categories ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .categories li {
+            background: #007bff;
+            padding: 8px 15px;
+            border-radius: 5px;
+        }
+        .categories li a {
+            color: white;
+            text-decoration: none;
+        }
+        .ads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .ad-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .ad-card h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .nav {
+            background: #333;
+            color: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="/">Главная</a>
+            <a href="/register/">Регистрация</a>
+            <a href="/login/">Вход</a>
+            <a href="/profile/">Профиль</a>
+            <a href="/ad/create/">Создать объявление</a>
+        </div>
+
+        <h1>Добро пожаловать на доску объявлений!</h1>
+
+        <div class="categories">
+            <h2>Категории</h2>
+            <ul>
+                {% for category in categories %}
+                    <li><a href="#">{{ category.name }}</a></li>
+                {% empty %}
+                    <li>Категории пока не добавлены</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <h2>Последние объявления</h2>
+        <div class="ads-grid">
+            {% for ad in ads %}
+                <div class="ad-card">
+                    <h3>{{ ad.title }}</h3>
+                    <p>{{ ad.description|truncatewords:20 }}</p>
+                    <p class="price">{{ ad.price }} ₸</p>
+                    <p><small>Категория: {{ ad.category.name }}</small></p>
+                    <p><small>Город: {{ ad.city.name }}</small></p>
+                    <p><small>Автор: {{ ad.author.username }}</small></p>
+                </div>
+            {% empty %}
+                <p>Объявлений пока нет</p>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

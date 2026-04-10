@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}{{ ad.title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            {% if ad.image %}
+                <img src="/i/{{ ad.image.name }}/" class="w-100" style="max-height: 500px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex justify-content-between mb-3 text-muted small">
+                    <span>{{ ad.category.name }} • {{ ad.city.name }}</span>
+                    <span>{{ ad.created_at|date:"d E Y, H:i" }}</span>
+                </div>
+                <h1 class="fw-bold mb-4">{{ ad.title }}</h1>
+                <h5 class="fw-bold mb-3">Описание</h5>
+                <p class="fs-5 text-secondary" style="white-space: pre-line;">{{ ad.description }}</p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-body p-4 p-md-5">
+                <h4 class="fw-bold mb-4">
+                    {% if ad.reviews.count %}
+                        Отзывы ({{ ad.reviews.count }})
+                    {% else %}
+                        Еще нет отзывов
+                    {% endif %}
+                </h4>
+
+                {% if request.user.is_authenticated %}
+                    <div class="mb-4 pb-4 border-bottom">
+                        <a href="{% url 'create_review' ad.uuid %}" class="btn btn-outline-danger">Написать отзыв</a>
+                    </div>
+                {% endif %}
+
+                {% for review in ad.reviews.all %}
+                    <div class="mb-4 p-4 rounded-4 border-0 shadow-sm review-modern" style="background: #f8fafd; border-left: 6px solid #0d6efd;">
+                        <div class="d-flex align-items-center mb-2 gap-3">
+                            <div class="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center fw-bold" style="width: 48px; height: 48px; font-size: 1.3rem;">
+                                {{ review.author.first_name|default:'?'|first }}{{ review.author.last_name|default:''|first }}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">{{ review.author.first_name }} {{ review.author.last_name }}</span>
+                                    <span class="fs-5 fw-bold text-primary" style="letter-spacing:1px; background: #e3f0ff; border-radius: 8px; padding: 2px 12px;">{{ review.rating }}★</span>
+                                </div>
+                                <small class="text-muted">{{ review.created_at|date:"d M Y, H:i" }}</small>
+                            </div>
+                        </div>
+                        <div class="mt-2 ps-2" style="border-left:2px solid #b6d4fe;">
+                            <span class="text-secondary">{{ review.comment }}</span>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted text-center py-4">Отзывов еще нет. Будьте первым!</p>
+                {% endfor %}
+                <style>
+                .review-modern {
+                    transition: box-shadow 0.2s;
+                }
+                .review-modern:hover {
+                    box-shadow: 0 8px 32px 0 #b6d4fe55;
+                    background: #f0f7ff;
+                }
+                </style>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 80px;">
+            <div class="card-body p-4">
+                <h2 class="text-danger fw-bold mb-4 text-center">{% if ad.price == 0 %}Бесплатно{% else %}{{ ad.price }} ₸{% endif %}</h2>
+
+                <div class="d-flex align-items-center mb-4 p-3 bg-light rounded-3">
+                    <div class="bg-secondary rounded-circle text-white d-flex justify-content-center align-items-center fs-4 fw-bold me-3" style="width: 50px; height: 50px;">
+                        {{ ad.author.first_name|first|default:"U" }}
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold">{{ ad.author.first_name }} {{ ad.author.last_name }}</h6>
+                        <small class="text-muted">На сайте с {{ ad.author.date_joined|date:"Y" }} года</small>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary btn-lg rounded-pill">Показать телефон</button>
+                    <a href="{% url 'toggle_favorite' ad.uuid %}" class="btn {% if is_favorite %}btn-danger{% else %}btn-outline-danger{% endif %} btn-lg rounded-pill">
+                        {% if is_favorite %}♥ Убрать из избранного{% else %}♡ Добавить в избранное{% endif %}
+                    </a>
+                </div>
+
+                {% if request.user == ad.author %}
+                    <hr class="my-4">
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'ad_update' ad.uuid %}" class="btn btn-light w-50">✎ Редактировать</a>
+                        <a href="{% url 'ad_delete' ad.uuid %}" class="btn btn-light text-danger w-50">🗑 Удалить</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

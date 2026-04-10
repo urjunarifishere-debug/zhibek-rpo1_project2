@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<style>
+    .center-form-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .center-form-card {
+        border-radius: 1.5rem;
+        box-shadow: 0 2px 16px 0 #e9ecef;
+        border: none;
+    }
+    .center-form-card .card-body {
+        padding: 2.5rem 2rem;
+    }
+    .center-form-card form {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .center-form-card label,
+    .center-form-card input {
+        width: 100%;
+        max-width: 350px;
+        text-align: center;
+    }
+    .center-form-card input {
+        margin-bottom: 18px;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        background: #f8f9fa;
+    }
+    .center-form-card input:focus {
+        border-color: #dc3545;
+        background: #fff;
+    }
+    .center-form-card .btn {
+        width: 100%;
+        max-width: 350px;
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 12px;
+    }
+</style>
+<div class="center-form-container">
+    <div class="col-md-5">
+        <div class="card center-form-card">
+            <div class="card-body">
+                <h2 class="fw-bold mb-4 text-center">Вход в аккаунт</h2>
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-danger mt-2">Войти</button>
+                </form>
+                <hr class="my-4">
+                <p class="text-center text-muted mb-0">
+                    Нет аккаунта?
+                    <a href="{% url 'register' %}" class="text-danger fw-bold text-decoration-none">Зарегистрироваться</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
